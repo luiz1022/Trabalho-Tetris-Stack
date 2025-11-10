@@ -1,0 +1,105 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <time.h>
+
+typedef struct {
+    char nome;
+    int id;
+} Peca;
+
+#define TAMANHO_FILA 5
+
+typedef struct {
+    Peca pecas[TAMANHO_FILA];
+    int inicio, fim, count;
+} FilaPecas;
+
+int contador_pecas = 0;
+
+void inicializarFila(FilaPecas *f) {
+    f->inicio = f->fim = f->count = 0;
+    printf("Fila inicializada (%d).\n", TAMANHO_FILA);
+}
+
+bool filaVazia(FilaPecas *f) { return f->count == 0; }
+bool filaCheia(FilaPecas *f) { return f->count == TAMANHO_FILA; }
+
+Peca gerarPeca() {
+    Peca p;
+    p.id = contador_pecas++;
+    char tipos[] = "IOTLJSZ";
+    p.nome = tipos[rand() % 7];
+    return p;
+}
+
+void enfileirar(FilaPecas *f, Peca p) {
+    if (filaCheia(f)) {
+        printf("Fila cheia!\n");
+        return;
+    }
+    f->pecas[f->fim] = p;
+    f->fim = (f->fim + 1) % TAMANHO_FILA;
+    f->count++;
+    printf("Inserida [%c %d]\n", p.nome, p.id);
+}
+
+void desenfileirar(FilaPecas *f) {
+    if (filaVazia(f)) {
+        printf("Fila vazia!\n");
+        return;
+    }
+    Peca p = f->pecas[f->inicio];
+    f->inicio = (f->inicio + 1) % TAMANHO_FILA;
+    f->count--;
+    printf("Removida [%c %d]\n", p.nome, p.id);
+}
+
+void mostrarFila(FilaPecas *f) {
+    printf("\nFila (%d/%d): ", f->count, TAMANHO_FILA);
+    if (filaVazia(f)) { printf("Vazia\n"); return; }
+
+    int i = f->inicio;
+    for (int c = 0; c < f->count; c++) {
+        printf("[%c %d] ", f->pecas[i].nome, f->pecas[i].id);
+        i = (i + 1) % TAMANHO_FILA;
+    }
+    printf("\nPróxima: [%c %d]\n", f->pecas[f->inicio].nome, f->pecas[f->inicio].id);
+}
+
+void menu() {
+    printf("\n1 - Jogar\n2 - Inserir\n0 - Sair\nOpção: ");
+}
+
+int main() {
+    srand(time(NULL));
+    FilaPecas f;
+    inicializarFila(&f);
+
+    enfileirar(&f, gerarPeca());
+    enfileirar(&f, gerarPeca());
+    enfileirar(&f, gerarPeca());
+
+    int op;
+    do {
+        mostrarFila(&f);
+        menu();
+
+        if (scanf("%d", &op) != 1) {
+            while (getchar() != '\n');
+            op = -1;
+            printf("Inválido!\n");
+            continue;
+        }
+
+        switch (op) {
+            case 1: desenfileirar(&f); break;
+            case 2: enfileirar(&f, gerarPeca()); break;
+            case 0: printf("Saindo...\n"); break;
+            default: printf("Opção inválida\n");
+        }
+
+    } while (op != 0);
+
+    return 0;
+}
