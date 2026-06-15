@@ -1,1 +1,2 @@
 # Trabalho-Tetris-Stack
+Simulação do sistema de geração e gerenciamento de peças do jogo Tetris utilizando uma fila circular em linguagem C. O projeto implementa operações de inserção e remoção de peças, controle de capacidade da fila, geração aleatória de peças e visualização da próxima peça disponível. Foram aplicados conceitos de estruturas de dados, filas circulares, modularização com funções, manipulação de memória estática e lógica de programação.
